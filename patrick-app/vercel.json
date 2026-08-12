@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/chat.js": {
+      "includeFiles": "api/patrick-system-prompt.md",
+      "maxDuration": 30
+    }
+  }
+}

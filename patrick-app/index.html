@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Patrick — Guide PVT / Working Holiday à Montréal</title>
+<script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+<!--
+  Front Patrick — direction "mix" (mint clair + photo Montréal).
+  Chat via /api/chat (Bedrock) avec fallback mock. Rendu Markdown + tableaux.
+  Photo bannière © Emmanuelle Barea. Avatar = personnage Patrick.
+-->
+<style>
+  :root{
+    --bg:#FFFBF7; --card:#ffffff; --ink:#1c2b33; --muted:#6b7c86; --hint:#9aa8b0;
+    --accent:#13B6A6; --accent-d:#0E8F82; --accent-soft:#D8F5EF; --warm:#FBE7DD;
+    --line:#EFE7DD; --user:#13B6A6; --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#e9edf1;color:var(--ink);display:flex;justify-content:center}
+  .app{width:100%;max-width:720px;min-height:100vh;background:var(--bg);display:flex;flex-direction:column}
+
+  /* ---- Hero ---- */
+  .hero{position:relative;height:200px;background-size:cover;background-position:center;flex:0 0 auto}
+  .hero .ov{position:absolute;inset:0;background:linear-gradient(180deg,rgba(30,15,4,.18) 0%,rgba(30,15,4,.02) 40%,rgba(20,12,4,.66) 100%)}
+  .htop{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:15px 16px}
+  .ava{width:40px;height:40px;border-radius:50%;background:#fff;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.28);flex:0 0 auto}
+  .ava img{width:100%;height:100%;object-fit:cover}
+  .hnm{color:#fff;font-size:17px;font-weight:700;line-height:1}
+  .tgl{margin-left:auto;display:flex;background:rgba(255,255,255,.24);border-radius:999px;padding:3px}
+  .tgl button{font-size:12px;font-weight:700;padding:5px 12px;border:0;border-radius:999px;color:#fff;background:transparent;cursor:pointer}
+  .tgl button.on{background:var(--accent-soft);color:var(--accent-d)}
+  .hbot{position:absolute;left:16px;right:44px;bottom:14px}
+  .hbot .t{color:#fff;font-size:20px;font-weight:700;line-height:1.2}
+  .hbot .s{color:rgba(255,255,255,.94);font-size:13px;margin-top:4px;line-height:1.35}
+  .cred{position:absolute;right:6px;bottom:10px;writing-mode:vertical-rl;transform:rotate(180deg);font-size:9px;letter-spacing:.05em;color:rgba(255,255,255,.72)}
+
+  .disc{font-size:11.5px;color:var(--muted);background:#fff;border:1px solid var(--line);border-left:3px solid #E0A83D;border-radius:10px;padding:8px 11px;margin:12px 14px 0;line-height:1.35}
+
+  /* ---- Chat ---- */
+  .chat{flex:1 1 auto;padding:12px 14px 4px;display:flex;flex-direction:column;gap:11px;overflow-y:auto;min-height:60px}
+  .msg{max-width:88%;padding:11px 14px;border-radius:14px;font-size:14.5px;line-height:1.5}
+  .msg.p{background:#fff;border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:5px;white-space:normal;box-shadow:0 3px 12px rgba(20,45,55,.05)}
+  .msg.u{background:var(--user);color:#fff;align-self:flex-end;border-bottom-right-radius:5px;white-space:pre-wrap}
+  .sources{margin-top:8px;font-size:12px;color:var(--muted)}
+  .sources a{color:var(--accent-d);text-decoration:none;display:block;margin-top:2px}
+  .sources a:hover{text-decoration:underline}
+  .msg .mdh{font-weight:700;margin:7px 0 2px;line-height:1.3}
+  .msg .mdh1{font-size:15.5px}.msg .mdh2{font-size:14.5px}.msg .mdh3,.msg .mdh4,.msg .mdh5,.msg .mdh6{font-size:14px}
+  .msg .mdp{margin:4px 0}
+  .msg ul,.msg ol{margin:4px 0 4px 20px;padding:0}.msg li{margin:2px 0}
+  .msg hr{border:0;border-top:1px solid var(--line);margin:9px 0}
+  .msg table.mdt{border-collapse:collapse;margin:6px 0;font-size:13.5px;width:100%}
+  .msg .mdt th,.msg .mdt td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+  .msg .mdt th{background:var(--accent-soft);font-weight:700}
+  .msg strong{color:var(--ink);font-weight:700}
+  .msg code{background:#F3F1EA;padding:1px 5px;border-radius:4px;font-size:13px}
+  .msg a{color:var(--accent-d);text-decoration:none}.msg a:hover{text-decoration:underline}
+  .typing{font-size:13px;color:var(--muted);font-style:italic}
+  .rest{text-align:center;color:#C9852E;font-size:13px;padding:8px}
+
+  /* ---- Compose ---- */
+  .compose{flex:0 0 auto;padding:8px 14px 14px;background:var(--bg)}
+  .q{font-size:14px;font-weight:600;color:var(--ink);margin:6px 2px 9px}
+  form{display:flex;gap:8px;margin-bottom:12px}
+  input[type=text]{flex:1;background:#fff;border:1px solid var(--line);border-radius:13px;padding:12px 14px;color:var(--ink);font-size:14.5px;box-shadow:0 3px 10px rgba(20,45,55,.05)}
+  input[type=text]:focus{outline:none;border-color:var(--accent)}
+  .send{width:46px;height:46px;border-radius:13px;background:var(--accent);color:#fff;border:0;cursor:pointer;font-size:19px;font-weight:700;flex:0 0 auto}
+  .send:disabled{background:#a9d9d2;cursor:not-allowed}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  .tile{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px 10px;box-shadow:0 5px 16px rgba(20,45,55,.06);display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;cursor:pointer}
+  .tile:hover{border-color:var(--accent)}
+  .tile .ic{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;background:#F3F1EA}
+  .tile .ic iconify-icon{font-size:30px}
+  .tile .cl{font-size:13px;font-weight:600;line-height:1.2}
+  .bar{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:12px;flex-wrap:wrap}
+  .ghost{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:9px;padding:6px 11px;font-size:12px;cursor:pointer}
+  .ghost:hover{border-color:var(--accent);color:var(--ink)}
+  .foot{font-size:11px;color:var(--hint);text-align:center;margin-top:10px}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;padding:9px 16px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="hero" id="hero" style="background-image:url('assets/montreal-hero.jpg')">
+    <div class="ov"></div>
+    <div class="htop">
+      <div class="ava"><img src="assets/patrick-avatar.jpg" alt="Patrick" /></div>
+      <div class="hnm">Patrick</div>
+      <div class="tgl" role="group" aria-label="language">
+        <button id="fr" class="on" onclick="setLang('fr')">FR</button>
+        <button id="en" onclick="setLang('en')">EN</button>
+      </div>
+    </div>
+    <div class="hbot">
+      <div class="t" data-i18n="welcomeT">Bienvenue en PVT au Québec !</div>
+      <div class="s" data-i18n="welcomeS">Je suis ton guide montréalais qui t'aide dans tes démarches.</div>
+    </div>
+    <div class="cred">© Em Barea</div>
+  </div>
+
+  <div class="disc" data-i18n="disclaimer">ℹ️ Info générale, <b>pas un conseil officiel</b> (immigration, santé, juridique, financier). Vérifie toujours auprès des sources officielles. Aucune donnée personnelle n'est conservée.</div>
+
+  <div class="chat" id="chat" aria-live="polite"></div>
+
+  <div class="compose">
+    <div class="q" data-i18n="heading">Pose-moi tes questions ou choisis un thème pour commencer.</div>
+    <form id="form" onsubmit="return onSend(event)">
+      <input type="text" id="input" autocomplete="off" data-i18n-ph="placeholder" placeholder="Pose ta question à Patrick…" />
+      <button class="send" id="sendBtn" type="submit" aria-label="Envoyer">↑</button>
+    </form>
+    <div class="tiles" id="tiles"></div>
+    <div class="bar">
+      <button class="ghost" onclick="showRecapModal()" data-i18n="copy">🧾 Ma synthèse</button>
+      <button class="ghost" onclick="downloadRecap()" data-i18n="download">⬇️ Télécharger (.md)</button>
+      <button class="ghost" onclick="resetChat()" data-i18n="reset">↺ Réinitialiser</button>
+    </div>
+    <div class="foot" data-i18n="foot">Patrick s'appuie sur des sources officielles — vérifie toujours avant d'agir.</div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================ i18n ============================ */
+const I18N = {
+  fr:{ disclaimer:"ℹ️ Info générale, <b>pas un conseil officiel</b> (immigration, santé, juridique, financier). Vérifie toujours auprès des sources officielles. Patrick ne te demande <b>aucune donnée identifiante</b> ; tes questions peuvent être enregistrées de façon <b>anonyme</b> pour améliorer le service, et les échanges transitent par nos hébergeurs (Vercel/AWS).",
+    welcomeT:"Bienvenue en PVT au Québec !",
+    welcomeS:"Je suis ton guide montréalais qui t'aide dans tes démarches.",
+    heading:"Pose-moi tes questions ou choisis un thème pour commencer.",
+    placeholder:"Pose ta question à Patrick…",
+    foot:"Patrick s'appuie sur des sources officielles — vérifie toujours avant d'agir.",
+    typing:"Patrick réfléchit…",
+    unanswered:"Excellente question — je la note pour notre équipe. Je préfère ne pas deviner qu'affirmer une info non vérifiée. 🙏",
+    rest:"Patrick se repose 😴 — reviens plus tard (plafond atteint).",
+    sources:"Sources :",
+    offtopic:"Ceci n'est pas dans mes attributions : je me concentre sur le PVT et l'installation à Montréal.",
+    copy:"🧾 Ma synthèse", download:"⬇️ Télécharger (.md)", reset:"↺ Réinitialiser",
+    copied:"Récap copié ✓", downloaded:"Récap téléchargé ✓", nothing:"Rien à récapituler pour l'instant",
+    recapTitle:"Récap de mon échange avec Patrick", recapYou:"Moi", recapPat:"Patrick",
+    tiles:[
+      {cl:"Destination Montréal", q:"J'aimerais préparer mon arrivée au Québec en PVT : budget, assurance, passeport, démarches PVT."},
+      {cl:"T'installer", q:"Comment m'installer à Montréal : logement, quartiers, transports, magasins utiles ?"},
+      {cl:"Démarches & documents", q:"Quelles démarches et documents faire : NAS, RAMQ, permis de conduire, banque, téléphone ?"},
+      {cl:"Vivre à Montréal", q:"Que faire à Montréal : restos, sorties, activités, loisirs ?"}
+    ]},
+  en:{ disclaimer:"ℹ️ General info, <b>not official advice</b> (immigration, health, legal, financial). Always verify with official sources. Patrick never asks for <b>identifying personal data</b>; your questions may be logged <b>anonymously</b> to improve the service, and messages pass through our hosts (Vercel/AWS).",
+    welcomeT:"Welcome to your Working Holiday in Québec!",
+    welcomeS:"I'm your Montreal guide, here to help with your paperwork.",
+    heading:"Ask me anything, or pick a theme to start.",
+    placeholder:"Ask Patrick a question…",
+    foot:"Patrick draws on official sources — always verify before acting.",
+    typing:"Patrick is thinking…",
+    unanswered:"Great question — I'm logging it for our team. I'd rather not guess than assert unverified info. 🙏",
+    rest:"Patrick is resting 😴 — come back later (cap reached).",
+    sources:"Sources:",
+    offtopic:"That's outside my scope: I focus on the Working Holiday and settling in Montreal.",
+    copy:"🧾 My summary", download:"⬇️ Download (.md)", reset:"↺ Reset",
+    copied:"Recap copied ✓", downloaded:"Recap downloaded ✓", nothing:"Nothing to recap yet",
+    recapTitle:"Recap of my chat with Patrick", recapYou:"Me", recapPat:"Patrick",
+    tiles:[
+      {cl:"Getting to Montreal", q:"I'd like to prepare my arrival in Québec on a Working Holiday: budget, insurance, passport, permit steps."},
+      {cl:"Settling in", q:"How do I settle in Montreal: housing, neighbourhoods, transit, useful shops?"},
+      {cl:"Paperwork & documents", q:"What paperwork and documents do I need: SIN, health cover, driver's licence, bank, phone?"},
+      {cl:"Life in Montreal", q:"What to do in Montreal: food, going out, activities, leisure?"}
+    ]}
+};
+const TILE_ICONS = ["fluent-emoji:airplane-departure","fluent-emoji:house-with-garden","fluent-emoji:memo","fluent-emoji:performing-arts"];
+// 10 questions vedettes par icône (index 0-3, aligné sur TILE_ICONS/tiles). Source: featured_questions.json
+const FEATURED = {
+  fr: [
+    ["Qu'est-ce que le PVT / Working Holiday au Canada ?","Mon pays participe-t-il au programme EIC ?","Quel est l'âge limite pour faire une demande ?","Combien de temps puis-je rester avec un PVT ?","Ai-je besoin d'une offre d'emploi pour demander un PVT ?","Comment fonctionnent les rondes d'invitations ?","Quels documents dois-je fournir pour ma demande ?","Quelle assurance dois-je souscrire, et pour quelle durée ?","Quel montant de fonds dois-je prouver ?","J'ai deux nationalités : laquelle utiliser pour ma demande ?"],
+    ["Quels quartiers de Montréal pour un nouvel arrivant ?","Puis-je louer un logement sans emploi canadien ?","Comment fonctionne le bail au Québec (mes droits) ?","Peut-on vivre à Montréal sans voiture ?","Comment fonctionne le transport en commun (OPUS, Chrono) ?","Où et comment chercher un emploi à Montréal ?","Le français est-il obligatoire pour travailler au Québec ?","Comment adapter mon CV au marché québécois ?","Quel budget mensuel prévoir à Montréal ?","Comment reconnaître une arnaque au logement ?"],
+    ["Qu'est-ce que le NAS et quand le demander ?","Où faire ma demande de NAS ?","Suis-je admissible à la RAMQ en PVT ?","Y a-t-il un délai de carence pour la RAMQ ?","Dois-je garder mon assurance privée après la RAMQ ?","Quelle banque choisir comme nouvel arrivant ?","Comment ouvrir un compte bancaire sans emploi ?","Combien de temps conduire avec mon permis étranger ?","Puis-je échanger mon permis contre un permis québécois ?","Dois-je produire une déclaration de revenus au Canada ?"],
+    ["Comment rencontrer des gens et me créer un réseau ?","Comment améliorer mon français au Québec ?","Comment gérer le mal du pays / éviter l'isolement ?","Comment bien vivre (et aimer) mon premier hiver ?","Quelles activités à petit budget, même l'hiver ?","Puis-je voyager aux États-Unis pendant mon PVT ?","Montréal est-elle accueillante (2SLGBTQ+, diversité) ?","Puis-je faire une deuxième participation à l'EIC ?","Comment rester au Canada après mon PVT ?","Quelles options pour la résidence permanente ?"]
+  ],
+  en: [
+    ["What is the Working Holiday (PVT) in Canada?","Does my country take part in the IEC program?","What's the age limit to apply?","How long can I stay on a Working Holiday?","Do I need a job offer to apply?","How do the rounds of invitations work?","What documents do I need for my application?","What insurance do I need, and for how long?","How much proof of funds do I need?","I have two nationalities — which one should I apply with?"],
+    ["Which Montreal neighbourhoods suit a newcomer?","Can I rent without a Canadian job?","How does a Quebec lease work (my rights)?","Can I live in Montreal without a car?","How does public transit work (OPUS, Chrono)?","Where and how do I look for a job in Montreal?","Is French required to work in Quebec?","How do I adapt my CV to the Quebec market?","What monthly budget should I plan in Montreal?","How do I spot a rental scam?"],
+    ["What is the SIN and when do I request it?","Where do I apply for a SIN?","Am I eligible for RAMQ on a Working Holiday?","Is there a RAMQ waiting period?","Should I keep my private insurance after RAMQ?","Which bank should I choose as a newcomer?","How do I open a bank account without a job?","How long can I drive on my foreign licence?","Can I exchange my licence for a Quebec one?","Do I need to file a tax return in Canada?"],
+    ["How do I meet people and build a network?","How can I improve my French in Quebec?","How do I handle homesickness / avoid isolation?","How do I enjoy (and survive) my first winter?","What low-budget activities, even in winter?","Can I travel to the US during my Working Holiday?","Is Montreal welcoming (2SLGBTQ+, diversity)?","Can I do a second IEC participation?","How can I stay in Canada after my Working Holiday?","What are the options for permanent residence?"]
+  ]
+};
+const BACK_LABEL = { fr:"← Retour aux thèmes", en:"← Back to themes" };
+let LANG = "fr";
+
+/* ============================ Markdown ============================ */
+function escapeHtml(t){return t.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));}
+function inlineMd(s){
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (m,txt,url)=>{
+    const safe = url.replace(/"/g,"%22").replace(/'/g,"%27").replace(/[<>]/g,"");
+    return `<a href="${safe}" target="_blank" rel="noopener noreferrer">${txt}</a>`;
+  });
+  s = s.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+  s = s.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,'$1<em>$2</em>');
+  s = s.replace(/`([^`]+)`/g,'<code>$1</code>');
+  return s;
+}
+function mdToHtml(md){
+  const lines = escapeHtml(md).split(/\r?\n/);
+  let html="", list=null, i=0;
+  const closeList=()=>{ if(list){ html+=`</${list}>`; list=null; } };
+  const isRow=s=>/^\s*\|(.+)\|\s*$/.test(s);
+  const isSep=s=>/^\s*\|?[\s:|-]+\|?\s*$/.test(s)&&/-/.test(s);
+  const cells=s=>s.trim().replace(/^\|/,"").replace(/\|$/,"").split("|").map(c=>c.trim());
+  while(i<lines.length){
+    const line=lines[i].replace(/\s+$/,"");
+    if(!line.trim()){ closeList(); i++; continue; }
+    if(isRow(line)&&i+1<lines.length&&isSep(lines[i+1])){
+      closeList(); const head=cells(line); i+=2; let rows="";
+      while(i<lines.length&&isRow(lines[i])){ rows+="<tr>"+cells(lines[i]).map(c=>`<td>${inlineMd(c)}</td>`).join("")+"</tr>"; i++; }
+      html+=`<table class="mdt"><thead><tr>${head.map(c=>`<th>${inlineMd(c)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`; continue;
+    }
+    if(/^\s*---+\s*$/.test(line)){ closeList(); html+="<hr>"; i++; continue; }
+    const h=line.match(/^\s*(#{1,6})\s+(.*)$/);
+    if(h){ closeList(); html+=`<div class="mdh mdh${h[1].length}">${inlineMd(h[2])}</div>`; i++; continue; }
+    const ul=line.match(/^\s*[-*]\s+(.*)$/);
+    if(ul){ if(list!=="ul"){ closeList(); html+="<ul>"; list="ul"; } html+=`<li>${inlineMd(ul[1])}</li>`; i++; continue; }
+    const ol=line.match(/^\s*\d+\.\s+(.*)$/);
+    if(ol){ if(list!=="ol"){ closeList(); html+="<ol>"; list="ol"; } html+=`<li>${inlineMd(ol[1])}</li>`; i++; continue; }
+    closeList(); html+=`<div class="mdp">${inlineMd(line)}</div>`; i++;
+  }
+  closeList(); return html;
+}
+
+/* ============================ Backend + mock ============================ */
+const API_URL="/api/chat"; let backendDown=false;
+async function callBackend(message){
+  // Send the running history so Patrick remembers (nationality, status…) and stops re-asking.
+  const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message,lang:LANG,history})});
+  const d=await r.json();
+  return {text:d.reply, sources:d.sources||[], unanswered:!!d.unanswered, rest:!!d.rest};
+}
+// Real AI synthesis: no retrieval, the backend reads the whole conversation.
+async function requestSynthesis(){
+  const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"synthesis",history,lang:LANG})});
+  const d=await r.json();
+  if(d && d.reply) return d.reply;
+  throw new Error("empty synthesis");
+}
+const MOCK=[
+  {keys:["nas","sin"],fr:"Le NAS est gratuit et requis pour travailler : Service Canada, passeport + permis de travail.",en:"The SIN is free and required to work: Service Canada, passport + work permit.",src:[["Service Canada — NAS","https://www.canada.ca/fr/emploi-developpement-social/services/numero-assurance-sociale.html"]]},
+  {keys:["ramq","santé","health","maladie","couvert"],fr:"La RAMQ n'est pas automatique pour tous : ça dépend de ta nationalité et ton statut. En PVT, assurance privée obligatoire.",en:"RAMQ isn't automatic for everyone: it depends on your nationality and status. On a Working Holiday, private insurance is mandatory.",src:[["RAMQ","https://www.ramq.gouv.qc.ca"]]},
+  {keys:["logement","bail","housing","louer","rent","installer"],fr:"Deux voies : petites annonces (Kijiji, Marketplace, rentals.ca) ou agent immobilier (payé par le proprio). Ne verse jamais d'argent avant d'avoir visité.",en:"Two routes: classifieds (Kijiji, Marketplace, rentals.ca) or a real-estate agent (paid by the owner). Never pay before visiting.",src:[["TAL","https://www.tal.gouv.qc.ca"]]},
+  {keys:["transport","métro","metro","bus","vélo","bixi","déplace"],fr:"App Chrono (ARTM) + carte OPUS ; à vélo, BIXI (belle saison). Entre villes : Orléans Express, Via Rail, FlixBus.",en:"Chrono app (ARTM) + OPUS card; by bike, BIXI (warm season). Between cities: Orléans Express, Via Rail, FlixBus.",src:[["ARTM / Chrono","https://www.artm.quebec/application-mobile-chrono/"],["BIXI","https://bixi.com/fr/"]]},
+  {keys:["sortir","sorties","quoi faire","vivre","resto","activité","things to do"],fr:"Toujours de quoi faire, même l'hiver et à petit budget : bibliothèques, patinoires, festivals, terrasses l'été.",en:"Always something to do, even in winter and on a budget: libraries, skating rinks, festivals, summer terraces.",src:[["Montréal.ca","https://montreal.ca/"],["Time Out Montréal","https://www.timeout.com/fr/montreal"]]}
+];
+const OFFTOPIC=["bitcoin","recette","stock","football","python"];
+function retrieve(q){const s=q.toLowerCase();if(OFFTOPIC.some(k=>s.includes(k)))return{offtopic:true};let best=null,sc=0;for(const d of MOCK){const h=d.keys.filter(k=>s.includes(k)).length;if(h>sc){sc=h;best=d;}}return sc>0?{doc:best}:{none:true};}
+const DAILY_CAP=30; let msgCount=0;
+async function mockChat(message){
+  await new Promise(r=>setTimeout(r,450+Math.random()*400));
+  if(msgCount>=DAILY_CAP)return{rest:true};
+  msgCount++;
+  const r=retrieve(message);
+  if(r.offtopic)return{text:I18N[LANG].offtopic};
+  if(r.none)return{text:I18N[LANG].unanswered,unanswered:true};
+  return{text:r.doc[LANG],sources:r.doc.src};
+}
+
+/* ============================ UI ============================ */
+const chat=document.getElementById("chat");
+const input=document.getElementById("input");
+const sendBtn=document.getElementById("sendBtn");
+let history=[];
+function bubble(text,who,sources){
+  const d=document.createElement("div");
+  d.className="msg "+(who==="you"?"u":"p");
+  d.innerHTML=(who==="you")?escapeHtml(text):mdToHtml(text);
+  if(sources&&sources.length){
+    const s=document.createElement("div"); s.className="sources";
+    s.innerHTML="<b>"+I18N[LANG].sources+"</b>";
+    for(const [name,url] of sources){const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";a.textContent="↗ "+name;s.appendChild(a);}
+    d.appendChild(s);
+  }
+  chat.appendChild(d); chat.scrollTop=chat.scrollHeight;
+}
+async function onSend(e){
+  if(e&&e.preventDefault)e.preventDefault();
+  const q=input.value.trim(); if(!q)return false;
+  bubble(q,"you"); history.push({who:"you",text:q});
+  input.value=""; sendBtn.disabled=true;
+  const t=document.createElement("div"); t.className="typing"; t.textContent=I18N[LANG].typing; chat.appendChild(t); chat.scrollTop=chat.scrollHeight;
+  let res;
+  let usedMock=false;
+  if(backendDown){ res=await mockChat(q); usedMock=true; }
+  else { try{ res=await callBackend(q); }catch{ backendDown=true; res=await mockChat(q); usedMock=true; } }
+  if(usedMock && res && !res.rest){ res.text=(LANG==="en"?"⚠️ *Offline mode — Patrick's full knowledge base is temporarily unavailable; this is a limited built-in answer.*\n\n":"⚠️ *Mode hors-ligne — la base de connaissances de Patrick est momentanément indisponible ; réponse limitée.*\n\n")+(res.text||""); }
+  t.remove();
+  if(res.rest){ const r=document.createElement("div"); r.className="rest"; r.textContent=I18N[LANG].rest; chat.appendChild(r); }
+  else { bubble(res.text,"patrick",res.sources); history.push({who:"patrick",text:res.text,sources:res.sources}); }
+  sendBtn.disabled=false; input.focus(); return false;
+}
+function renderTiles(){
+  const wrap=document.getElementById("tiles"); wrap.innerHTML=""; wrap.style.display="grid";
+  I18N[LANG].tiles.forEach((t,i)=>{
+    const d=document.createElement("div"); d.className="tile";
+    d.setAttribute("role","button"); d.setAttribute("tabindex","0"); d.setAttribute("aria-label",t.cl);
+    d.innerHTML=`<div class="ic"><iconify-icon icon="${TILE_ICONS[i]}"></iconify-icon></div><div class="cl">${t.cl}</div>`;
+    d.onclick=()=>showFeatured(i);
+    d.onkeydown=(e)=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); showFeatured(i); } };
+    wrap.appendChild(d);
+  });
+}
+function showFeatured(i){
+  const wrap=document.getElementById("tiles"); wrap.innerHTML=""; wrap.style.display="block";
+  const qs=(FEATURED[LANG]&&FEATURED[LANG][i])||[];
+  const head=document.createElement("div");
+  head.style.cssText="display:flex;align-items:center;gap:8px;margin:2px 2px 10px";
+  head.innerHTML=`<iconify-icon icon="${TILE_ICONS[i]}" style="font-size:22px"></iconify-icon><b style="font-size:14px">${I18N[LANG].tiles[i].cl}</b>`;
+  wrap.appendChild(head);
+  qs.forEach(q=>{
+    const b=document.createElement("button"); b.type="button"; b.textContent=q;
+    b.style.cssText="display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin:0 0 8px;font-size:13.5px;line-height:1.3;color:var(--ink);cursor:pointer;font-family:inherit";
+    b.onmouseover=()=>b.style.borderColor="var(--accent)";
+    b.onmouseout=()=>b.style.borderColor="var(--line)";
+    b.onclick=()=>{ input.value=q; onSend(); renderTiles(); };
+    wrap.appendChild(b);
+  });
+  const back=document.createElement("button"); back.type="button"; back.textContent=BACK_LABEL[LANG];
+  back.style.cssText="display:block;margin:4px auto 0;background:none;border:none;color:var(--accent);font-size:13px;cursor:pointer;font-family:inherit";
+  back.onclick=renderTiles;
+  wrap.appendChild(back);
+}
+
+/* ---- recap ---- */
+function buildRecap(){
+  if(!history.length)return"";
+  const d=new Date().toISOString().slice(0,10);
+  const qs=history.filter(m=>m.who==="you").map(m=>m.text);
+  const allSrc=[].concat(...history.map(m=>m.sources||[]));
+  const links=[...new Map(allSrc.map(s=>[s[1],s])).values()];
+  const T = LANG==="en" ? {
+    title:"My Patrick roadmap", asked:"Questions I asked", key:"Key answers & recommendations",
+    res:"Useful resources", next:"To clarify / next steps",
+    nextTxt:"Double-check anything sensitive (immigration, health, lease, money, taxes) with the official source or a professional — rules change."
+  } : {
+    title:"Ma feuille de route — Patrick", asked:"Questions posées", key:"Réponses & recommandations clés",
+    res:"Ressources utiles", next:"À clarifier / prochaines étapes",
+    nextTxt:"Vérifie les points sensibles (immigration, santé, bail, argent, impôts) auprès de la source officielle ou d'un pro — les règles changent."
+  };
+  let out="# "+T.title+"\n_"+d+"_\n\n";
+  out+="## ❓ "+T.asked+"\n"+(qs.length?qs.map(q=>"- "+q).join("\n"):"—")+"\n\n";
+  out+="## 💡 "+T.key+"\n";
+  let lastQ="";
+  for(const m of history){
+    if(m.who==="you"){ lastQ=m.text; }
+    else { out+=(lastQ?"**"+lastQ+"**\n":"")+m.text.trim()+"\n\n"; lastQ=""; }
+  }
+  if(links.length){ out+="## 🔗 "+T.res+"\n"+links.map(([n,u])=>"- "+n+" : "+u).join("\n")+"\n\n"; }
+  out+="## ✅ "+T.next+"\n- "+T.nextTxt+"\n";
+  return out.trim()+"\n";
+}
+async function showRecapModal(){
+  if(!history.length) return toast(I18N[LANG].nothing);
+  const old=document.getElementById("recapOv"); if(old) old.remove();
+  const ov=document.createElement("div"); ov.id="recapOv";
+  ov.style.cssText="position:fixed;inset:0;background:rgba(15,30,35,.5);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px";
+  const box=document.createElement("div");
+  box.style.cssText="background:#fff;max-width:640px;width:100%;max-height:85vh;overflow:auto;border-radius:16px;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.3)";
+  const body=document.createElement("div");
+  body.style.cssText="font-size:13.5px;line-height:1.55;color:var(--ink);margin:0 0 14px";
+  body.innerHTML=`<div class="typing">${I18N[LANG].typing}</div>`;
+  box.appendChild(body); ov.appendChild(box);
+  ov.onclick=(e)=>{ if(e.target===ov) ov.remove(); };
+  document.body.appendChild(ov);
+
+  // Try the real AI synthesis; fall back to the locally-assembled recap if offline/error.
+  let md;
+  try { if(backendDown) throw new Error("offline"); md = await requestSynthesis(); }
+  catch { md = buildRecap(); }
+  if(!md) md = buildRecap();
+  if(!document.getElementById("recapOv")) return; // user closed it while generating
+
+  body.innerHTML = mdToHtml(md);
+  const bar=document.createElement("div"); bar.style.cssText="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap";
+  const mk=(label,fn,ghost)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.style.cssText="border-radius:10px;padding:8px 14px;font-size:13px;cursor:pointer;font-family:inherit;"+(ghost?"background:none;color:var(--accent);border:1px solid var(--line)":"background:var(--accent);color:#fff;border:none");b.onclick=fn;return b;};
+  bar.appendChild(mk(LANG==="en"?"📋 Copy":"📋 Copier", async()=>{ try{await navigator.clipboard.writeText(md);}catch{const ta=document.createElement("textarea");ta.value=md;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();} toast(I18N[LANG].copied); }, false));
+  bar.appendChild(mk(LANG==="en"?"⬇️ Download":"⬇️ Télécharger", ()=>{const b=new Blob([md],{type:"text/markdown"});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download="patrick-synthese.md";a.click();URL.revokeObjectURL(u);toast(I18N[LANG].downloaded);}, true));
+  bar.appendChild(mk(LANG==="en"?"Close":"Fermer", ()=>ov.remove(), true));
+  box.appendChild(bar);
+}
+async function copyRecap(){const r=buildRecap();if(!r)return toast(I18N[LANG].nothing);try{await navigator.clipboard.writeText(r);toast(I18N[LANG].copied);}catch{const ta=document.createElement("textarea");ta.value=r;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();toast(I18N[LANG].copied);}}
+function downloadRecap(){const r=buildRecap();if(!r)return toast(I18N[LANG].nothing);const b=new Blob([r],{type:"text/markdown"});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download="patrick-recap.md";a.click();URL.revokeObjectURL(u);toast(I18N[LANG].downloaded);}
+function resetChat(){history=[];msgCount=0;chat.innerHTML="";input.focus();}
+let toastTimer=null;
+function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),1600);}
+
+function setLang(l){
+  LANG=l;
+  document.getElementById("fr").classList.toggle("on",l==="fr");
+  document.getElementById("en").classList.toggle("on",l==="en");
+  document.documentElement.lang=l;
+  document.querySelectorAll("[data-i18n]").forEach(el=>el.innerHTML=I18N[l][el.dataset.i18n]);
+  document.querySelectorAll("[data-i18n-ph]").forEach(el=>el.placeholder=I18N[l][el.dataset.i18nPh]);
+  renderTiles();
+}
+
+/* boot */
+setLang("fr");
+</script>
+</body>
+</html>
